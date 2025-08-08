@@ -1,7 +1,6 @@
 import cv2
 import numpy as np
-import pandas as pd
-import os
+from app.util.database import get_db, DentalDisease
 
 # Image processing functions from provided code
 def image_process(image, input_shape=(640, 640)):
@@ -119,24 +118,43 @@ def rescale_back(results, img_w, img_h):
     
     return keep, keep_confidences
 
-def get_disease_info(disease):
-    current_dir = os.path.dirname(os.path.abspath(__file__))
-    csv_path = os.path.join(current_dir, 'dental_diseases_info.csv')
-    disease_info = pd.read_csv(csv_path)
+# def get_disease_info(disease):
+#     current_dir = os.path.dirname(os.path.abspath(__file__))
+#     csv_path = os.path.join(current_dir, 'dental_diseases_info.csv')
+#     disease_info = pd.read_csv(csv_path)
 
-    matching_row = disease_info[disease_info['Disease'].str.lower() == disease.lower()]
+#     matching_row = disease_info[disease_info['Disease'].str.lower() == disease.lower()]
 
-    if not matching_row.empty:
-        info = matching_row.iloc[0]
-        return {
-            "disease": info['Disease'],
-            "description": info['Description'],
-            "causes": info['Causes'],
-            "symptoms": info['Symptoms'],
-            "treatment": info['Treatment'],
-            "prevention": info['Prevention']
-        }
-    else:
-        return {
-            "error": "Disease not found"
-        }
+#     if not matching_row.empty:
+#         info = matching_row.iloc[0]
+#         return {
+#             "disease": info['Disease'],
+#             "description": info['Description'],
+#             "causes": info['Causes'],
+#             "symptoms": info['Symptoms'],
+#             "treatment": info['Treatment'],
+#             "prevention": info['Prevention']
+#         }
+#     else:
+#         return {
+#             "error": "Disease not found"
+#         }
+
+def get_disease_info(disease_name: str):
+    db = next(get_db())
+    try:
+        disease = db.query(DentalDisease).filter(DentalDisease.disease_name.ilike(disease_name)).first()
+        if disease:
+            return {
+                "id": disease.id,
+                "disease": disease.disease_name,
+                "description": disease.description,
+                "causes": disease.causes,
+                "symptoms": disease.symptoms,
+                "treatment": disease.treatment,
+                "prevention": disease.prevention
+            }
+        else:
+            return {"error": "Disease not found"}
+    finally:
+        db.close()

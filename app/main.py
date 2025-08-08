@@ -43,6 +43,7 @@ class Detection(BaseModel):
 
 class DiseaseInfo(BaseModel):
     """Represents disease information"""
+    id: int = Field(..., description="Unique identifier for the disease")
     disease: str = Field(..., description="Name of the disease")
     description: str = Field(..., description="Description of the disease")
     causes: str = Field(..., description="Causes of the disease")

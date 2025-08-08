@@ -32,3 +32,6 @@ structlog>=23.0.0
 # Type checking
 mypy>=1.0.0
 types-Pillow>=9.0.0
+
+sqlalchemy
+psycopg2-binary
