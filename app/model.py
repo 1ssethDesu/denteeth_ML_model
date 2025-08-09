@@ -1,3 +1,6 @@
+import os
+os.environ['TORCH_HOME'] = '/tmp/torch_cache'
+
 import torch
 from torchvision.models.detection import fasterrcnn_resnet50_fpn
 from torchvision.models.detection.faster_rcnn import FastRCNNPredictor
@@ -10,7 +13,11 @@ def load_faster_rcnn_model(num_classes: int = 4):
     print("Starting model loading process...")
     print("Attempting to load pre-trained Faster R-CNN with default weights...")
     # This line will download weights if not cached
-    model = fasterrcnn_resnet50_fpn(weights='DEFAULT')
+    model = fasterrcnn_resnet50_fpn(
+        weights=None,
+        weights_backbone=None,
+        num_classes=4,
+    )
     print("Pre-trained model loaded. Modifying classifier head...")
 
     in_features = model.roi_heads.box_predictor.cls_score.in_features

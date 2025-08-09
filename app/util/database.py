@@ -1,5 +1,4 @@
 from dotenv import load_dotenv
-load_dotenv()
 import os
 from fastapi import Depends, HTTPException
 from sqlalchemy import Column, Integer, String, Text

@@ -11,6 +11,7 @@ from fastapi import FastAPI, File, HTTPException, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
+from mangum import Mangum
 
 from app.config import (
     API_TITLE,
@@ -91,6 +92,8 @@ app = FastAPI(
     docs_url="/docs",
     redoc_url="/redoc"
 )
+
+handler = Mangum(app)
 
 # Add CORS middleware
 app.add_middleware(
